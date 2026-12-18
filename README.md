@@ -1,4 +1,8 @@
-# London Student Housing Management System
+# Notice
+
+This project is completely made with AI, corporate slop.
+
+# London Student Housing Management System 
 
 Single Django project (`config`) and single app (`accommodation`) implementing the 4 blocks from the specification (36 entities + `ReglementFacture`, 39 associations, 14 business rules) using built-in Django tools only (SQLite, ORM, migrations, admin, HTML templates, `JsonResponse`, test runner).
 
