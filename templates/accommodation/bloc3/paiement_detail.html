@@ -1,0 +1,48 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Payment Amount</div>
+        <div class="stat-value">&pound;{{ paiement.montant }}</div>
+    </div>
+    <div class="stat-card stat-info">
+        <div class="stat-label">Already Allocated</div>
+        <div class="stat-value">&pound;{{ total_affecte }}</div>
+    </div>
+    <div class="stat-card {% if reste_disponible > 0 %}stat-success{% else %}stat-warning{% endif %}">
+        <div class="stat-label">Available to Allocate</div>
+        <div class="stat-value">&pound;{{ reste_disponible }}</div>
+    </div>
+</div>
+{% if reste_disponible > 0 %}
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Allocate Payment to an Invoice</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'accommodation:ui_paiements_affecter' paiement.id_paiement %}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_facture_aff" class="form-label">Invoice</label>
+                    <select id="id_facture_aff" name="id_facture" class="form-control" required>
+                        <option value="">Select an invoice</option>
+                        {% for f in factures %}
+                            <option value="{{ f.id_facture }}">Invoice #{{ f.id_facture }} (&pound;{{ f.montant_total }} - {{ f.get_statut_display }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_montant_aff" class="form-label">Allocated Amount (&pound;)</label>
+                    <input type="number" step="0.01" min="0.01" id="id_montant_aff" name="montant_affecte" class="form-control" value="{{ reste_disponible }}" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Allocate</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

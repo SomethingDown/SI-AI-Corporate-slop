@@ -1,0 +1,76 @@
+{% extends 'accommodation/portal/base.html' %}
+
+{% block title %}Available Housing - Student Portal{% endblock %}
+{% block topbar_context %}Available Housing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Available Housing</h1>
+        <p class="page-subtitle">Browse available residences and student accommodation units.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'accommodation:portal_applications' %}" class="btn btn-primary">Apply for Housing</a>
+    </div>
+</div>
+
+<section class="card">
+    <form method="get" class="filter-bar">
+        <div class="filter-group filter-search">
+            <label for="id_q">Search</label>
+            <input type="text" id="id_q" name="q" value="{{ q }}" placeholder="Residence, borough, unit number..." class="form-control">
+        </div>
+        <div class="filter-group">
+            <label for="id_type">Accommodation Type</label>
+            <select id="id_type" name="type" class="form-control">
+                <option value="">All</option>
+                {% for t in types_logement %}
+                    <option value="{{ t.id_type }}"{% if selected_type == t.id_type|stringformat:'s' %} selected{% endif %}>{{ t.libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            <a href="{% url 'accommodation:portal_housing' %}" class="btn btn-secondary btn-sm">Reset</a>
+        </div>
+    </form>
+
+    {% if units %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Unit</th>
+                        <th>Residence</th>
+                        <th>Borough</th>
+                        <th>Type</th>
+                        <th>Capacity</th>
+                        <th>Area</th>
+                        <th>Bathroom</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for unit in units %}
+                        <tr>
+                            <td class="cell-primary">{{ unit.numero }}</td>
+                            <td>{{ unit.etage.batiment.residence.nom }}</td>
+                            <td>{{ unit.etage.batiment.residence.borough }}</td>
+                            <td>{{ unit.type_logement.libelle }}</td>
+                            <td>{{ unit.capacite }}</td>
+                            <td>{{ unit.superficie }} m&sup2;</td>
+                            <td>{% if unit.salle_bain_privee %}Private{% else %}Shared{% endif %}</td>
+                            <td><span class="badge badge-success">{{ unit.get_statut_display }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-title">No available units right now</div>
+            <p>Check back later or adjust your search filters.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

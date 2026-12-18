@@ -1,0 +1,125 @@
+{% extends 'accommodation/portal/base.html' %}
+
+{% block title %}My Contracts &amp; Bills - Student Portal{% endblock %}
+{% block topbar_context %}My Contracts &amp; Bills{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Contracts &amp; Bills</h1>
+        <p class="page-subtitle">View your lease contracts, invoices, and deposits.</p>
+    </div>
+</div>
+
+{% if not student %}
+    <div class="alert alert-warning">
+        Please complete your <a href="{% url 'accommodation:portal_profile' %}">student profile</a> first.
+    </div>
+{% else %}
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">My Contracts ({{ contracts|length }})</h2>
+        </div>
+        {% if contracts %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Contract</th>
+                            <th>Rent</th>
+                            <th>Period</th>
+                            <th>Created</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ct in contracts %}
+                            <tr>
+                                <td class="cell-primary">#{{ ct.id_contrat }} (v{{ ct.version }})</td>
+                                <td>&pound;{{ ct.loyer }}</td>
+                                <td>{{ ct.get_periodicite_display }}</td>
+                                <td>{{ ct.date_creation }}</td>
+                                <td><span class="badge {% if ct.statut == 'actif' or ct.statut == 'accepte' %}badge-success{% elif ct.statut == 'resilie' %}badge-danger{% else %}badge-info{% endif %}">{{ ct.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No contracts linked to your account yet.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">My Invoices ({{ invoices|length }})</h2>
+        </div>
+        {% if invoices %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice</th>
+                            <th>Issued</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in invoices %}
+                            <tr>
+                                <td class="cell-primary">#{{ f.id_facture }}</td>
+                                <td>{{ f.date_emission }}</td>
+                                <td>&pound;{{ f.montant_total }}</td>
+                                <td><span class="badge {% if f.statut == 'payee' %}badge-success{% elif f.statut == 'annulee' %}badge-danger{% else %}badge-warning{% endif %}">{{ f.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No invoices recorded yet.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">My Deposits ({{ deposits|length }})</h2>
+        </div>
+        {% if deposits %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Deposit</th>
+                            <th>Contract</th>
+                            <th>Initial Amount</th>
+                            <th>Received</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in deposits %}
+                            <tr>
+                                <td class="cell-primary">#{{ d.id_caution }}</td>
+                                <td>#{{ d.contrat_id }}</td>
+                                <td>&pound;{{ d.montant_initial }}</td>
+                                <td>{{ d.date_reception }}</td>
+                                <td><span class="badge {% if d.statut == 'soldee' %}badge-neutral{% else %}badge-info{% endif %}">{{ d.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No deposits recorded yet.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

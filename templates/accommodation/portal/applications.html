@@ -1,0 +1,123 @@
+{% extends 'accommodation/portal/base.html' %}
+
+{% block title %}My Applications - Student Portal{% endblock %}
+{% block topbar_context %}My Applications &amp; Offers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Applications &amp; Offers</h1>
+        <p class="page-subtitle">Submit new housing applications and track received offers.</p>
+    </div>
+</div>
+
+{% if not student %}
+    <div class="alert alert-warning">
+        Please complete your <a href="{% url 'accommodation:portal_profile' %}">student profile</a> first to submit an application.
+    </div>
+{% else %}
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Submit a New Application</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{% url 'accommodation:portal_applications' %}">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="id_date_arrivee" class="form-label">Desired Check-in Date<span class="required-mark">*</span></label>
+                        <input type="date" id="id_date_arrivee" name="date_arrivee" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_duree_souhaitee" class="form-label">Desired Duration (months)<span class="required-mark">*</span></label>
+                        <input type="number" min="1" id="id_duree_souhaitee" name="duree_souhaitee" class="form-control" value="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_budget" class="form-label">Monthly Budget (&pound;)<span class="required-mark">*</span></label>
+                        <input type="number" step="0.01" min="0" id="id_budget" name="budget" class="form-control" placeholder="1200.00" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">My Applications ({{ applications|length }})</h2>
+        </div>
+        {% if applications %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Submitted</th>
+                            <th>Check-in</th>
+                            <th>Duration</th>
+                            <th>Budget</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                            <tr>
+                                <td class="cell-primary">#{{ app.id_candidature }}</td>
+                                <td>{{ app.date_soumission }}</td>
+                                <td>{{ app.date_arrivee }}</td>
+                                <td>{{ app.duree_souhaitee }} mo</td>
+                                <td>&pound;{{ app.budget }}</td>
+                                <td><span class="badge {% if app.statut == 'acceptee' %}badge-success{% elif app.statut == 'refusee' or app.statut == 'annulee' %}badge-danger{% else %}badge-info{% endif %}">{{ app.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No applications submitted yet.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Offers Received ({{ offers|length }})</h2>
+        </div>
+        {% if offers %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Offer</th>
+                            <th>Application</th>
+                            <th>Unit</th>
+                            <th>Estimated Amount</th>
+                            <th>Expires</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in offers %}
+                            <tr>
+                                <td class="cell-primary">#{{ o.id_offre }}</td>
+                                <td>#{{ o.candidature_id }}</td>
+                                <td>{{ o.unite_logement }}</td>
+                                <td>&pound;{{ o.montant_estime }}</td>
+                                <td>{{ o.date_expiration }}</td>
+                                <td><span class="badge {% if o.statut == 'acceptee' %}badge-success{% elif o.statut == 'refusee' or o.statut == 'expiree' %}badge-danger{% else %}badge-info{% endif %}">{{ o.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No offers received yet.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<div class="workflow-bar">
+    <a href="{% url 'accommodation:ui_interventions_create' %}?technicien={{ technicien.id_technicien }}" class="btn btn-primary btn-sm">Schedule Intervention</a>
+    {% if personnel_lie %}
+        <a href="{% url 'accommodation:ui_personnel_detail' personnel_lie.id_personnel %}" class="btn btn-soft btn-sm">Staff Profile: {{ personnel_lie.prenom }} {{ personnel_lie.nom }}</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign In - London Student Housing</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=2">
+</head>
+<body class="auth-body">
+<main class="auth-card">
+    <div class="auth-brand">
+        <h1 class="auth-brand-title">London Student Housing</h1>
+        <p class="auth-brand-subtitle">Sign in to access the management platform.</p>
+    </div>
+
+    {% if messages %}
+        <div class="messages" role="status">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="alert alert-error" role="alert" style="margin-bottom: 16px;">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'accommodation:login' %}" class="auth-form">
+        {% csrf_token %}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+        <div class="form-group">
+            <label for="id_username" class="form-label">Username</label>
+            <input type="text" id="id_username" name="username" value="{{ username|default:'' }}" class="form-control" required autofocus>
+        </div>
+        <div class="form-group">
+            <label for="id_password" class="form-label">Password</label>
+            <input type="password" id="id_password" name="password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary auth-submit">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+        <a href="{% url 'accommodation:register' %}">Create an account</a>
+        <span> &middot; </span>
+        <a href="/admin/">Django Admin</a>
+    </div>
+</main>
+</body>
+</html>

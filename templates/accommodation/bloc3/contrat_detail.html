@@ -1,0 +1,58 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Contract Management</h2>
+        {% if capacite_unite %}
+            <span class="badge {% if occupants_count >= capacite_unite %}badge-danger{% else %}badge-info{% endif %}">Occupancy: {{ occupants_count }} / {{ capacite_unite }}</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="form-grid">
+            <form method="post" action="{% url 'accommodation:ui_contrats_ajouter_occupant' contrat.id_contrat %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_etudiant_occ" class="form-label">Add Occupant</label>
+                    <select id="id_etudiant_occ" name="id_etudiant" class="form-control" required>
+                        <option value="">Select a student</option>
+                        {% for e in etudiants %}
+                            <option value="{{ e.id_etudiant }}">{{ e.prenom }} {{ e.nom }} ({{ e.numero_etudiant }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-sm">Add Occupant</button>
+                </div>
+            </form>
+
+            <form method="post" action="{% url 'accommodation:ui_contrats_generer_echeances' contrat.id_contrat %}">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="id_nb_ech" class="form-label">Number of Installments</label>
+                        <input type="number" min="1" id="id_nb_ech" name="nombre_echeances" class="form-control" value="3" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_premiere_date" class="form-label">First Due Date</label>
+                        <input type="date" id="id_premiere_date" name="premiere_date_limite" class="form-control" value="{{ default_date_limite }}" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-sm">Generate Installments</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="workflow-bar">
+            {% if contrat_caution %}
+                <a href="{% url 'accommodation:ui_cautions_detail' contrat_caution.id_caution %}" class="btn btn-soft btn-sm">View Deposit #{{ contrat_caution.id_caution }}</a>
+            {% else %}
+                <a href="{% url 'accommodation:ui_cautions_create' %}?contrat={{ contrat.id_contrat }}" class="btn btn-soft btn-sm">Record Deposit</a>
+            {% endif %}
+            <a href="{% url 'accommodation:ui_inspections_create' %}?contrat={{ contrat.id_contrat }}" class="btn btn-soft btn-sm">Add Inspection</a>
+            <a href="{% url 'accommodation:ui_echeances_create' %}?contrat={{ contrat.id_contrat }}" class="btn btn-soft btn-sm">Add Installment</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

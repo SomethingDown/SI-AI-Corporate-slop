@@ -1,0 +1,46 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Add Intervention</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'accommodation:ui_demandes_ajouter_intervention' demande.id_demande %}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_technicien_int" class="form-label">Technician</label>
+                    <select id="id_technicien_int" name="id_technicien" class="form-control">
+                        <option value="">Unassigned</option>
+                        {% for t in techniciens %}
+                            <option value="{{ t.id_technicien }}">{{ t.prenom }} {{ t.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_duree_int" class="form-label">Duration (minutes)</label>
+                    <input type="number" min="0" id="id_duree_int" name="duree" class="form-control" value="30">
+                </div>
+                <div class="form-group">
+                    <label for="id_diagnostic_int" class="form-label">Diagnosis</label>
+                    <input type="text" id="id_diagnostic_int" name="diagnostic" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="id_travail_int" class="form-label">Work Performed</label>
+                    <input type="text" id="id_travail_int" name="travail_effectue" class="form-control">
+                </div>
+                <div class="form-group form-full">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="id_resoudre_int" name="resoudre" value="1">
+                        <label for="id_resoudre_int">Mark request as resolved</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Save Intervention</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - London Student Housing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Overview of residences, applications, reservations, finances, and maintenance operations.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'accommodation:ui_residences_create' %}" class="btn btn-primary">New Residence</a>
+        <a href="{% url 'accommodation:ui_database_tools' %}" class="btn btn-secondary">Database Tools</a>
+        <a href="/api/" class="btn btn-secondary">JSON API</a>
+        <a href="/admin/" class="btn btn-secondary">Admin Panel</a>
+    </div>
+</div>
+
+<section class="stats-grid">
+    <div class="stat-card stat-success">
+        <div class="stat-label">Available Units</div>
+        <div class="stat-value">{{ kpis.unites_disponibles }}</div>
+        <div class="stat-meta">of {{ kpis.unites_total }} total units</div>
+    </div>
+    <div class="stat-card stat-info">
+        <div class="stat-label">Pending Applications</div>
+        <div class="stat-value">{{ kpis.candidatures_en_attente }}</div>
+        <div class="stat-meta">of {{ kpis.candidatures_total }} applications</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Confirmed Reservations</div>
+        <div class="stat-value">{{ kpis.reservations_confirmees }}</div>
+        <div class="stat-meta">{{ kpis.contrats_actifs }} active contract(s)</div>
+    </div>
+    <div class="stat-card stat-warning">
+        <div class="stat-label">Unpaid Invoices</div>
+        <div class="stat-value">{{ kpis.factures_impayees }}</div>
+        <div class="stat-meta">&pound;{{ kpis.montant_impaye }} remaining balance</div>
+    </div>
+    <div class="stat-card stat-danger">
+        <div class="stat-label">Open Maintenance</div>
+        <div class="stat-value">{{ kpis.demandes_ouvertes }}</div>
+        <div class="stat-meta">{{ kpis.reclamations_ouvertes }} open complaint(s)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Held Deposits</div>
+        <div class="stat-value">&pound;{{ kpis.total_cautions }}</div>
+        <div class="stat-meta">{{ kpis.cautions_count }} deposit(s) recorded</div>
+    </div>
+</section>
+
+<section class="module-hub-grid">
+    <article class="block-card">
+        <div class="block-card-header">
+            <h2 class="block-card-title">1. Property</h2>
+            <span class="badge badge-success">9 models</span>
+        </div>
+        <div class="module-links-grid">
+            <a href="/ui/residences/" class="module-link-tile">Residences</a>
+            <a href="/ui/batiments/" class="module-link-tile">Buildings</a>
+            <a href="/ui/etages/" class="module-link-tile">Floors</a>
+            <a href="/ui/types-logement/" class="module-link-tile">Types</a>
+            <a href="/ui/equipements/" class="module-link-tile">Amenities</a>
+            <a href="/ui/unites/" class="module-link-tile">Housing Units</a>
+            <a href="/ui/tarifs/" class="module-link-tile">Rates</a>
+            <a href="/ui/periodes-indisponibilite/" class="module-link-tile">Unavailability</a>
+            <a href="/ui/historiques-statut/" class="module-link-tile">Status Histories</a>
+        </div>
+    </article>
+
+    <article class="block-card">
+        <div class="block-card-header">
+            <h2 class="block-card-title">2. Students &amp; Applications</h2>
+            <span class="badge badge-info">7 models</span>
+        </div>
+        <div class="module-links-grid">
+            <a href="/ui/universites/" class="module-link-tile">Universities</a>
+            <a href="/ui/etudiants/" class="module-link-tile">Students</a>
+            <a href="/ui/contacts-urgence/" class="module-link-tile">Emergency Contacts</a>
+            <a href="/ui/garants/" class="module-link-tile">Guarantors</a>
+            <a href="/ui/candidatures/" class="module-link-tile">Applications</a>
+            <a href="/ui/preferences/" class="module-link-tile">Preferences</a>
+            <a href="/ui/documents/" class="module-link-tile">Documents</a>
+        </div>
+    </article>
+
+    <article class="block-card">
+        <div class="block-card-header">
+            <h2 class="block-card-title">3. Bookings &amp; Finance</h2>
+            <span class="badge badge-warning">13 models</span>
+        </div>
+        <div class="module-links-grid">
+            <a href="/ui/offres/" class="module-link-tile">Offers</a>
+            <a href="/ui/reservations/" class="module-link-tile">Reservations</a>
+            <a href="/ui/contrats/" class="module-link-tile">Contracts</a>
+            <a href="/ui/inspections/" class="module-link-tile">Inspections</a>
+            <a href="/ui/elements-inventaire/" class="module-link-tile">Inventory Items</a>
+            <a href="/ui/verifications-location/" class="module-link-tile">Right-to-Rent</a>
+            <a href="/ui/echeances/" class="module-link-tile">Installments</a>
+            <a href="/ui/factures/" class="module-link-tile">Invoices</a>
+            <a href="/ui/paiements/" class="module-link-tile">Payments</a>
+            <a href="/ui/reglements-factures/" class="module-link-tile">Allocations</a>
+            <a href="/ui/cautions/" class="module-link-tile">Deposits</a>
+            <a href="/ui/deductions/" class="module-link-tile">Deductions</a>
+            <a href="/ui/remboursements/" class="module-link-tile">Refunds</a>
+        </div>
+    </article>
+
+    <article class="block-card">
+        <div class="block-card-header">
+            <h2 class="block-card-title">4. Maintenance &amp; Users</h2>
+            <span class="badge badge-danger">8 models</span>
+        </div>
+        <div class="module-links-grid">
+            <a href="/ui/maintenance/categories/" class="module-link-tile">Categories</a>
+            <a href="/ui/maintenance/demandes/" class="module-link-tile">Requests</a>
+            <a href="/ui/maintenance/techniciens/" class="module-link-tile">Technicians</a>
+            <a href="/ui/maintenance/interventions/" class="module-link-tile">Interventions</a>
+            <a href="/ui/reclamations/" class="module-link-tile">Complaints</a>
+            <a href="/ui/roles/" class="module-link-tile">Roles</a>
+            <a href="/ui/utilisateurs/" class="module-link-tile">User Accounts</a>
+            <a href="/ui/personnel/" class="module-link-tile">Staff</a>
+        </div>
+    </article>
+</section>
+
+<section class="blocks-grid">
+    {% for block in blocks %}
+        <article class="block-card">
+            <div class="block-card-header">
+                <h2 class="block-card-title">{{ block.title }}</h2>
+                <span class="badge {{ block.badge_class }}">{{ block.total }} records</span>
+            </div>
+            <div class="block-metrics">
+                {% for metric in block.metrics %}
+                    <div class="block-metric">
+                        <span class="block-metric-label">{{ metric.label }}</span>
+                        <span class="block-metric-value">{{ metric.value }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <div>
+                <a href="{{ block.url }}" class="btn btn-secondary btn-sm">{{ block.cta_label }}</a>
+            </div>
+        </article>
+    {% endfor %}
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Summary by Functional Block</h2>
+        <span class="badge badge-neutral">4 blocks</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Block</th>
+                    <th>Main Entities</th>
+                    <th>Total Records</th>
+                    <th>Key Indicator</th>
+                    <th class="col-actions">Access</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for block in blocks %}
+                    <tr>
+                        <td class="cell-primary">{{ block.title }}</td>
+                        <td>{{ block.summary }}</td>
+                        <td>{{ block.total }}</td>
+                        <td><span class="badge {{ block.badge_class }}">{{ block.highlight }}</span></td>
+                        <td class="col-actions">
+                            <a href="{{ block.url }}" class="btn btn-secondary btn-sm">Open</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

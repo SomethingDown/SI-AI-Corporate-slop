@@ -1,0 +1,29 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Initial Amount</div>
+        <div class="stat-value">&pound;{{ caution.montant_initial }}</div>
+    </div>
+    <div class="stat-card stat-warning">
+        <div class="stat-label">Total Deductions</div>
+        <div class="stat-value">&pound;{{ total_deductions }}</div>
+    </div>
+    <div class="stat-card stat-info">
+        <div class="stat-label">Total Refunds</div>
+        <div class="stat-value">&pound;{{ total_remboursements }}</div>
+    </div>
+    <div class="stat-card {% if solde > 0 %}stat-success{% else %}stat-danger{% endif %}">
+        <div class="stat-label">Remaining Balance</div>
+        <div class="stat-value">&pound;{{ solde }}</div>
+    </div>
+</div>
+<div class="workflow-bar">
+    <a href="{% url 'accommodation:ui_deductions_create' %}?caution={{ caution.id_caution }}" class="btn btn-soft btn-sm">Add Deduction</a>
+    <a href="{% url 'accommodation:ui_remboursements_create' %}?caution={{ caution.id_caution }}" class="btn btn-primary btn-sm">Record Refund</a>
+    {% if caution.contrat_id %}
+        <a href="{% url 'accommodation:ui_contrats_detail' caution.contrat_id %}" class="btn btn-secondary btn-sm">View Contract #{{ caution.contrat_id }}</a>
+    {% endif %}
+</div>
+{% endblock %}

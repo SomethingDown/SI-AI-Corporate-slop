@@ -1,0 +1,11 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<div class="workflow-bar">
+    <a href="{% url 'accommodation:ui_contacts_urgence_create' %}?etudiant={{ etudiant.id_etudiant }}" class="btn btn-soft btn-sm">Add Emergency Contact</a>
+    <a href="{% url 'accommodation:ui_candidatures_create' %}?etudiant={{ etudiant.id_etudiant }}" class="btn btn-soft btn-sm">New Application</a>
+    <a href="{% url 'accommodation:ui_verifications_location_create' %}?etudiant={{ etudiant.id_etudiant }}" class="btn btn-soft btn-sm">New Verification</a>
+    <a href="{% url 'accommodation:ui_demandes_maintenance_create' %}?etudiant={{ etudiant.id_etudiant }}" class="btn btn-soft btn-sm">Report Maintenance</a>
+    <a href="{% url 'accommodation:ui_reclamations_create' %}?etudiant={{ etudiant.id_etudiant }}" class="btn btn-soft btn-sm">Submit Complaint</a>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}London Student Housing Management{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=2">
+</head>
+<body>
+<div class="portal-shell">
+    <header class="top-nav">
+        <a href="/" class="top-nav-brand">
+            <span class="brand-title">London Student Housing</span>
+            <span class="brand-subtitle">Admin</span>
+        </a>
+
+        <nav class="top-nav-links" aria-label="Main navigation">
+            <a href="/" class="top-nav-link{% if request.path == '/' %} active{% endif %}">Dashboard</a>
+            <a href="{% url 'accommodation:ui_database_tools' %}" class="top-nav-link{% if request.path|slice:':13' == '/ui/database/' %} active{% endif %}">Database Tools</a>
+            <a href="/admin/" class="top-nav-link">Django Admin</a>
+            <a href="/api/" class="top-nav-link">JSON API</a>
+        </nav>
+
+        <div class="top-nav-actions">
+            {% if request.user.is_authenticated %}
+                <span class="top-nav-user">
+                    <span class="user-dot"></span>
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </span>
+                <form method="post" action="{% url 'accommodation:logout' %}" class="top-nav-logout">
+                    {% csrf_token %}
+                    <button type="submit" class="top-nav-logout-btn">Sign Out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accommodation:login' %}" class="top-nav-link">Sign In</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="admin-menu-bar">
+        <div class="admin-menu-grid">
+            <details class="nav-dropdown">
+                <summary>1. Property</summary>
+                <div class="nav-dropdown-panel">
+                    <a href="/ui/residences/" class="nav-dropdown-link{% if request.path|slice:':15' == '/ui/residences/' %} active{% endif %}">Residences</a>
+                    <a href="/ui/batiments/" class="nav-dropdown-link{% if request.path|slice:':14' == '/ui/batiments/' %} active{% endif %}">Buildings</a>
+                    <a href="/ui/etages/" class="nav-dropdown-link{% if request.path|slice:':11' == '/ui/etages/' %} active{% endif %}">Floors</a>
+                    <a href="/ui/types-logement/" class="nav-dropdown-link{% if request.path|slice:':19' == '/ui/types-logement/' %} active{% endif %}">Types</a>
+                    <a href="/ui/equipements/" class="nav-dropdown-link{% if request.path|slice:':16' == '/ui/equipements/' %} active{% endif %}">Amenities</a>
+                    <a href="/ui/unites/" class="nav-dropdown-link{% if request.path|slice:':11' == '/ui/unites/' %} active{% endif %}">Housing Units</a>
+                    <a href="/ui/tarifs/" class="nav-dropdown-link{% if request.path|slice:':11' == '/ui/tarifs/' %} active{% endif %}">Rates</a>
+                    <a href="/ui/periodes-indisponibilite/" class="nav-dropdown-link{% if request.path|slice:':29' == '/ui/periodes-indisponibilite/' %} active{% endif %}">Unavailability</a>
+                    <a href="/ui/historiques-statut/" class="nav-dropdown-link{% if request.path|slice:':23' == '/ui/historiques-statut/' %} active{% endif %}">Status Histories</a>
+                </div>
+            </details>
+
+            <details class="nav-dropdown">
+                <summary>2. Students &amp; Applications</summary>
+                <div class="nav-dropdown-panel">
+                    <a href="/ui/universites/" class="nav-dropdown-link{% if request.path|slice:':16' == '/ui/universites/' %} active{% endif %}">Universities</a>
+                    <a href="/ui/etudiants/" class="nav-dropdown-link{% if request.path|slice:':14' == '/ui/etudiants/' %} active{% endif %}">Students</a>
+                    <a href="/ui/contacts-urgence/" class="nav-dropdown-link{% if request.path|slice:':21' == '/ui/contacts-urgence/' %} active{% endif %}">Emergency Contacts</a>
+                    <a href="/ui/garants/" class="nav-dropdown-link{% if request.path|slice:':12' == '/ui/garants/' %} active{% endif %}">Guarantors</a>
+                    <a href="/ui/candidatures/" class="nav-dropdown-link{% if request.path|slice:':17' == '/ui/candidatures/' %} active{% endif %}">Applications</a>
+                    <a href="/ui/preferences/" class="nav-dropdown-link{% if request.path|slice:':16' == '/ui/preferences/' %} active{% endif %}">Preferences</a>
+                    <a href="/ui/documents/" class="nav-dropdown-link{% if request.path|slice:':14' == '/ui/documents/' %} active{% endif %}">Documents</a>
+                </div>
+            </details>
+
+            <details class="nav-dropdown">
+                <summary>3. Bookings &amp; Finance</summary>
+                <div class="nav-dropdown-panel">
+                    <a href="/ui/offres/" class="nav-dropdown-link{% if request.path|slice:':11' == '/ui/offres/' %} active{% endif %}">Offers</a>
+                    <a href="/ui/reservations/" class="nav-dropdown-link{% if request.path|slice:':17' == '/ui/reservations/' %} active{% endif %}">Reservations</a>
+                    <a href="/ui/contrats/" class="nav-dropdown-link{% if request.path|slice:':13' == '/ui/contrats/' %} active{% endif %}">Contracts</a>
+                    <a href="/ui/inspections/" class="nav-dropdown-link{% if request.path|slice:':16' == '/ui/inspections/' %} active{% endif %}">Inspections</a>
+                    <a href="/ui/elements-inventaire/" class="nav-dropdown-link{% if request.path|slice:':24' == '/ui/elements-inventaire/' %} active{% endif %}">Inventory Items</a>
+                    <a href="/ui/verifications-location/" class="nav-dropdown-link{% if request.path|slice:':27' == '/ui/verifications-location/' %} active{% endif %}">Right-to-Rent</a>
+                    <a href="/ui/echeances/" class="nav-dropdown-link{% if request.path|slice:':14' == '/ui/echeances/' %} active{% endif %}">Installments</a>
+                    <a href="/ui/factures/" class="nav-dropdown-link{% if request.path|slice:':13' == '/ui/factures/' %} active{% endif %}">Invoices</a>
+                    <a href="/ui/paiements/" class="nav-dropdown-link{% if request.path|slice:':14' == '/ui/paiements/' %} active{% endif %}">Payments</a>
+                    <a href="/ui/reglements-factures/" class="nav-dropdown-link{% if request.path|slice:':24' == '/ui/reglements-factures/' %} active{% endif %}">Allocations</a>
+                    <a href="/ui/cautions/" class="nav-dropdown-link{% if request.path|slice:':13' == '/ui/cautions/' %} active{% endif %}">Deposits</a>
+                    <a href="/ui/deductions/" class="nav-dropdown-link{% if request.path|slice:':15' == '/ui/deductions/' %} active{% endif %}">Deductions</a>
+                    <a href="/ui/remboursements/" class="nav-dropdown-link{% if request.path|slice:':19' == '/ui/remboursements/' %} active{% endif %}">Refunds</a>
+                </div>
+            </details>
+
+            <details class="nav-dropdown">
+                <summary>4. Maintenance &amp; Users</summary>
+                <div class="nav-dropdown-panel">
+                    <a href="/ui/maintenance/categories/" class="nav-dropdown-link{% if request.path|slice:':27' == '/ui/maintenance/categories/' %} active{% endif %}">Categories</a>
+                    <a href="/ui/maintenance/demandes/" class="nav-dropdown-link{% if request.path|slice:':25' == '/ui/maintenance/demandes/' %} active{% endif %}">Requests</a>
+                    <a href="/ui/maintenance/techniciens/" class="nav-dropdown-link{% if request.path|slice:':28' == '/ui/maintenance/techniciens/' %} active{% endif %}">Technicians</a>
+                    <a href="/ui/maintenance/interventions/" class="nav-dropdown-link{% if request.path|slice:':30' == '/ui/maintenance/interventions/' %} active{% endif %}">Interventions</a>
+                    <a href="/ui/reclamations/" class="nav-dropdown-link{% if request.path|slice:':17' == '/ui/reclamations/' %} active{% endif %}">Complaints</a>
+                    <a href="/ui/roles/" class="nav-dropdown-link{% if request.path|slice:':10' == '/ui/roles/' %} active{% endif %}">Roles</a>
+                    <a href="/ui/utilisateurs/" class="nav-dropdown-link{% if request.path|slice:':17' == '/ui/utilisateurs/' %} active{% endif %}">User Accounts</a>
+                    <a href="/ui/personnel/" class="nav-dropdown-link{% if request.path|slice:':14' == '/ui/personnel/' %} active{% endif %}">Staff</a>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <main class="content">
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Change Unit Status</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'accommodation:ui_unites_statut' unite.id_unite %}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_nouveau_statut" class="form-label">New Status</label>
+                    <select id="id_nouveau_statut" name="statut" class="form-control" required>
+                        {% for value, label in statut_choices %}
+                            <option value="{{ value }}"{% if unite.statut == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Quick Actions</span>
+                    <div class="row-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Save Status Change</button>
+                        <a href="{% url 'accommodation:ui_periodes_indisponibilite_create' %}?unite={{ unite.id_unite }}" class="btn btn-soft btn-sm">Add Unavailability</a>
+                        <a href="{% url 'accommodation:ui_offres_create' %}?unite={{ unite.id_unite }}" class="btn btn-soft btn-sm">Create Offer</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

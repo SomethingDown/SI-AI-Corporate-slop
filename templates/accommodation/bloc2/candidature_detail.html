@@ -1,0 +1,83 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Application Actions</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'accommodation:ui_candidatures_statut' candidature.id_candidature %}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_candidature_statut" class="form-label">Application Status</label>
+                    <select id="id_candidature_statut" name="statut" class="form-control" required>
+                        {% for value, label in statut_choices %}
+                            <option value="{{ value }}"{% if candidature.statut == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_motif_refus" class="form-label">Rejection Reason (optional)</label>
+                    <input type="text" id="id_motif_refus" name="motif_refus" class="form-control" value="{{ candidature.motif_refus }}">
+                </div>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'accommodation:ui_preferences_create' %}?candidature={{ candidature.id_candidature }}" class="btn btn-soft btn-sm">Add Preference</a>
+                <a href="{% url 'accommodation:ui_documents_create' %}?candidature={{ candidature.id_candidature }}" class="btn btn-soft btn-sm">Add Document</a>
+                <a href="{% url 'accommodation:ui_offres_create' %}?candidature={{ candidature.id_candidature }}" class="btn btn-soft btn-sm">Issue Offer</a>
+                <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Quick Document Verification ({{ documents|length }})</h2>
+    </div>
+    {% if documents %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>File</th>
+                        <th>Current Status</th>
+                        <th class="col-actions">Decision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in documents %}
+                        <tr>
+                            <td class="cell-primary"><a href="{% url 'accommodation:ui_documents_detail' doc.id_document %}">{{ doc.type_document }}</a></td>
+                            <td>{{ doc.chemin_fichier }}</td>
+                            <td><span class="badge {% if doc.statut_verification == 'valide' %}badge-success{% elif doc.statut_verification == 'rejete' %}badge-danger{% else %}badge-warning{% endif %}">{{ doc.get_statut_verification_display }}</span></td>
+                            <td class="col-actions">
+                                <div class="row-actions">
+                                    <form method="post" action="{% url 'accommodation:ui_documents_verifier' doc.id_document %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="statut_verification" value="valide">
+                                        <input type="hidden" name="next" value="{% url 'accommodation:ui_candidatures_detail' candidature.id_candidature %}">
+                                        <button type="submit" class="btn btn-soft btn-sm">Approve</button>
+                                    </form>
+                                    <form method="post" action="{% url 'accommodation:ui_documents_verifier' doc.id_document %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="statut_verification" value="rejete">
+                                        <input type="hidden" name="next" value="{% url 'accommodation:ui_candidatures_detail' candidature.id_candidature %}">
+                                        <button type="submit" class="btn btn-danger-outline btn-sm">Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No documents attached to this application.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

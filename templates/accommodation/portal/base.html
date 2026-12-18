@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Student Portal - London Student Housing{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=2">
+</head>
+<body>
+<div class="portal-shell">
+    <header class="top-nav">
+        <a href="{% url 'accommodation:portal_dashboard' %}" class="top-nav-brand">
+            <span class="brand-title">London Student Housing</span>
+            <span class="brand-subtitle">Student Portal</span>
+        </a>
+
+        <nav class="top-nav-links" aria-label="Student navigation">
+            <a href="{% url 'accommodation:portal_dashboard' %}" class="top-nav-link{% if request.path == '/portal/' %} active{% endif %}">Dashboard</a>
+            <a href="{% url 'accommodation:portal_housing' %}" class="top-nav-link{% if request.path == '/portal/housing/' %} active{% endif %}">Available Housing</a>
+            <a href="{% url 'accommodation:portal_applications' %}" class="top-nav-link{% if request.path == '/portal/applications/' %} active{% endif %}">My Applications</a>
+            <a href="{% url 'accommodation:portal_contracts' %}" class="top-nav-link{% if request.path == '/portal/contracts/' %} active{% endif %}">Contracts &amp; Bills</a>
+            <a href="{% url 'accommodation:portal_support' %}" class="top-nav-link{% if request.path == '/portal/support/' %} active{% endif %}">Maintenance</a>
+            <a href="{% url 'accommodation:portal_profile' %}" class="top-nav-link{% if request.path == '/portal/profile/' %} active{% endif %}">My Profile</a>
+        </nav>
+
+        <div class="top-nav-actions">
+            {% if request.user.is_staff %}
+                <a href="{% url 'accommodation:dashboard' %}" class="top-nav-link">Admin</a>
+            {% endif %}
+            <span class="top-nav-user">
+                <span class="user-dot"></span>
+                {{ request.user.username }}
+            </span>
+            <form method="post" action="{% url 'accommodation:logout' %}" class="top-nav-logout">
+                {% csrf_token %}
+                <button type="submit" class="top-nav-logout-btn">Sign Out</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="content">
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

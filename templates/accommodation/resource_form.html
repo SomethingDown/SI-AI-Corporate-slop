@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} - London Student Housing{% endblock %}
+{% block topbar_context %}{{ topbar_context|default:page_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ page_title }}</h1>
+        {% if page_subtitle %}
+            <p class="page-subtitle">{{ page_subtitle }}</p>
+        {% endif %}
+    </div>
+    <div class="page-actions">
+        {% if cancel_url %}
+            <a href="{{ cancel_url }}" class="btn btn-secondary">Back</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if form_errors %}
+    <div class="alert alert-error" role="alert" style="margin-bottom: 18px;">
+        <div class="alert-title">Unable to save record:</div>
+        <ul>
+            {% for err in form_errors %}
+                <li>{{ err }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">{{ form_section_title|default:'Form' }}</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{{ form_action|default:request.path }}" novalidate>
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in fields %}
+                    <div class="form-group{% if field.full_width or field.type == 'textarea' or field.type == 'multiselect' %} form-full{% endif %}">
+                        {% if field.type == 'checkbox' %}
+                            <label class="checkbox-row">
+                                <input type="checkbox" id="id_{{ field.name }}" name="{{ field.name }}" value="1"{% if field.value %} checked{% endif %}>
+                                <span class="form-label">{{ field.label }}</span>
+                            </label>
+                        {% else %}
+                            <label for="id_{{ field.name }}" class="form-label">
+                                {{ field.label }}{% if field.required %}<span class="required-mark">*</span>{% endif %}
+                            </label>
+                            {% if field.type == 'textarea' %}
+                                <textarea id="id_{{ field.name }}" name="{{ field.name }}" rows="{{ field.rows|default:3 }}" placeholder="{{ field.placeholder|default:'' }}" class="form-control{% if field.error %} is-invalid{% endif %}"{% if field.required %} required{% endif %}>{{ field.value|default:'' }}</textarea>
+                            {% elif field.type == 'select' %}
+                                <select id="id_{{ field.name }}" name="{{ field.name }}" class="form-control{% if field.error %} is-invalid{% endif %}"{% if field.required %} required{% endif %}>
+                                    {% if not field.required %}
+                                        <option value="">— None —</option>
+                                    {% else %}
+                                        <option value="">— Select —</option>
+                                    {% endif %}
+                                    {% for opt_value, opt_label in field.options %}
+                                        <option value="{{ opt_value }}"{% if field.value == opt_value %} selected{% endif %}>{{ opt_label }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% elif field.type == 'multiselect' %}
+                                <select id="id_{{ field.name }}" name="{{ field.name }}" multiple class="form-control{% if field.error %} is-invalid{% endif %}">
+                                    {% for opt_value, opt_label in field.options %}
+                                        <option value="{{ opt_value }}"{% if opt_value in field.values %} selected{% endif %}>{{ opt_label }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% elif field.type == 'decimal' %}
+                                <input type="number" step="0.01" id="id_{{ field.name }}" name="{{ field.name }}" value="{{ field.value|default:'' }}" placeholder="{{ field.placeholder|default:'' }}" class="form-control{% if field.error %} is-invalid{% endif %}"{% if field.required %} required{% endif %}>
+                            {% else %}
+                                <input type="{{ field.type|default:'text' }}" id="id_{{ field.name }}" name="{{ field.name }}" value="{{ field.value|default:'' }}" placeholder="{{ field.placeholder|default:'' }}" class="form-control{% if field.error %} is-invalid{% endif %}"{% if field.required %} required{% endif %}>
+                            {% endif %}
+                        {% endif %}
+                        {% if field.help_text %}
+                            <span class="form-help">{{ field.help_text }}</span>
+                        {% endif %}
+                        {% if field.error %}
+                            <span class="form-error">{{ field.error }}</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                {% if cancel_url %}
+                    <a href="{{ cancel_url }}" class="btn btn-secondary">Cancel</a>
+                {% endif %}
+                <button type="submit" class="btn btn-primary">{{ submit_label|default:'Save' }}</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

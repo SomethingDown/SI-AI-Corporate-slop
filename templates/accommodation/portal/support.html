@@ -1,0 +1,150 @@
+{% extends 'accommodation/portal/base.html' %}
+
+{% block title %}Maintenance &amp; Complaints - Student Portal{% endblock %}
+{% block topbar_context %}Maintenance &amp; Complaints{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Maintenance &amp; Complaints</h1>
+        <p class="page-subtitle">Report issues in your unit or submit a complaint to housing staff.</p>
+    </div>
+</div>
+
+{% if not student %}
+    <div class="alert alert-warning">
+        Please complete your <a href="{% url 'accommodation:portal_profile' %}">student profile</a> first to submit requests.
+    </div>
+{% else %}
+    <section class="blocks-grid">
+        <article class="card">
+            <div class="card-header">
+                <h2 class="card-title">Report Maintenance Issue</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'accommodation:portal_support' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="maintenance">
+                    <div class="form-group">
+                        <label for="id_categorie" class="form-label">Category<span class="required-mark">*</span></label>
+                        <select id="id_categorie" name="id_categorie" class="form-control" required>
+                            <option value="">— Select —</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id_categorie }}">{{ cat.libelle }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label for="id_urgence" class="form-label">Urgency</label>
+                        <select id="id_urgence" name="urgence" class="form-control">
+                            {% for val, label in urgence_choices %}
+                                <option value="{{ val }}"{% if val == 'normale' %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label for="id_description" class="form-label">Description<span class="required-mark">*</span></label>
+                        <textarea id="id_description" name="description" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Submit Request</button>
+                    </div>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-header">
+                <h2 class="card-title">Submit a Complaint</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'accommodation:portal_support' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="complaint">
+                    <div class="form-group">
+                        <label for="id_objet" class="form-label">Subject<span class="required-mark">*</span></label>
+                        <input type="text" id="id_objet" name="objet" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label for="id_comp_desc" class="form-label">Description<span class="required-mark">*</span></label>
+                        <textarea id="id_comp_desc" name="description" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Submit Complaint</button>
+                    </div>
+                </form>
+            </div>
+        </article>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">My Maintenance Requests ({{ maintenance_requests|length }})</h2>
+        </div>
+        {% if maintenance_requests %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category</th>
+                            <th>Urgency</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in maintenance_requests %}
+                            <tr>
+                                <td class="cell-primary">#{{ d.id_demande }}</td>
+                                <td>{{ d.categorie.libelle }}</td>
+                                <td><span class="badge {% if d.urgence == 'critique' %}badge-danger{% elif d.urgence == 'haute' %}badge-warning{% else %}badge-info{% endif %}">{{ d.get_urgence_display }}</span></td>
+                                <td>{{ d.description }}</td>
+                                <td><span class="badge {% if d.statut == 'resolue' %}badge-success{% elif d.statut == 'fermee' %}badge-neutral{% else %}badge-warning{% endif %}">{{ d.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No maintenance requests yet.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">My Complaints ({{ complaints|length }})</h2>
+        </div>
+        {% if complaints %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Description</th>
+                            <th>Response</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in complaints %}
+                            <tr>
+                                <td class="cell-primary">{{ r.objet }}</td>
+                                <td>{{ r.description }}</td>
+                                <td>{{ r.reponse|default:'—' }}</td>
+                                <td><span class="badge {% if r.statut == 'resolue' %}badge-success{% elif r.statut == 'rejetee' %}badge-danger{% else %}badge-warning{% endif %}">{{ r.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No complaints submitted yet.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

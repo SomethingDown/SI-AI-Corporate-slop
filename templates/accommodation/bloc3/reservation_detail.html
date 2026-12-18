@@ -1,0 +1,37 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+{% if reservation.statut == 'confirmee' and not reservation_contrat %}
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Create Contract from Reservation</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'accommodation:ui_reservations_creer_contrat' reservation.id_reservation %}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_loyer" class="form-label">Rent (&pound;)</label>
+                    <input type="number" step="0.01" id="id_loyer" name="loyer" class="form-control" value="{{ default_loyer }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_periodicite" class="form-label">Billing Period</label>
+                    <select id="id_periodicite" name="periodicite" class="form-control" required>
+                        {% for value, label in periodicite_choices %}
+                            <option value="{{ value }}"{% if value == 'mensuel' %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Create Contract</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% elif reservation_contrat %}
+<div class="workflow-bar">
+    <a href="{% url 'accommodation:ui_contrats_detail' reservation_contrat.id_contrat %}" class="btn btn-soft btn-sm">View Contract #{{ reservation_contrat.id_contrat }}</a>
+</div>
+{% endif %}
+{% endblock %}

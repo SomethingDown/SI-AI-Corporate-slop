@@ -1,0 +1,143 @@
+{% extends 'accommodation/portal/base.html' %}
+
+{% block title %}Dashboard - Student Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Welcome, {{ request.user.username }}</h1>
+        <p class="page-subtitle">Student Portal overview — browse housing, manage applications, view contracts, and submit support requests.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'accommodation:portal_housing' %}" class="btn btn-primary">Browse Housing</a>
+        <a href="{% url 'accommodation:portal_profile' %}" class="btn btn-secondary">{% if student %}Edit Profile{% else %}Complete Profile{% endif %}</a>
+    </div>
+</div>
+
+{% if not student %}
+    <div class="alert alert-warning" style="margin-bottom: 18px;">
+        <strong>Complete your student profile:</strong> Add your details in <a href="{% url 'accommodation:portal_profile' %}">My Profile</a> before submitting applications, maintenance requests, or complaints.
+    </div>
+{% endif %}
+
+<section class="stats-grid">
+    <div class="stat-card stat-success">
+        <div class="stat-label">Available Units</div>
+        <div class="stat-value">{{ summary.available_units }}</div>
+        <div class="stat-meta">ready to browse</div>
+    </div>
+    <div class="stat-card stat-info">
+        <div class="stat-label">My Applications</div>
+        <div class="stat-value">{{ summary.applications_count }}</div>
+        <div class="stat-meta">{{ summary.offers_count }} offer(s) received</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">My Contracts</div>
+        <div class="stat-value">{{ summary.contracts_count }}</div>
+        <div class="stat-meta">{{ summary.unpaid_invoices_count }} unpaid invoice(s)</div>
+    </div>
+    <div class="stat-card stat-warning">
+        <div class="stat-label">Open Maintenance</div>
+        <div class="stat-value">{{ summary.open_requests_count }}</div>
+        <div class="stat-meta">{{ summary.open_complaints_count }} open complaint(s)</div>
+    </div>
+</section>
+
+<section class="portal-grid">
+    <a href="{% url 'accommodation:portal_housing' %}" class="portal-tile" style="border-top-color: var(--success);">
+        <span class="portal-tile-tag">Housing</span>
+        <span class="portal-tile-title">Available Housing</span>
+        <span class="portal-tile-desc">Search and filter open London residences and units.</span>
+    </a>
+    <a href="{% url 'accommodation:portal_applications' %}" class="portal-tile" style="border-top-color: var(--info);">
+        <span class="portal-tile-tag">Housing</span>
+        <span class="portal-tile-title">My Applications</span>
+        <span class="portal-tile-desc">Submit applications and review received housing offers.</span>
+    </a>
+    <a href="{% url 'accommodation:portal_contracts' %}" class="portal-tile" style="border-top-color: var(--primary);">
+        <span class="portal-tile-tag">Finance</span>
+        <span class="portal-tile-title">My Contracts &amp; Bills</span>
+        <span class="portal-tile-desc">View your active contracts, invoices, and deposits.</span>
+    </a>
+    <a href="{% url 'accommodation:portal_support' %}" class="portal-tile" style="border-top-color: var(--warning);">
+        <span class="portal-tile-tag">Support</span>
+        <span class="portal-tile-title">Maintenance &amp; Complaints</span>
+        <span class="portal-tile-desc">Report unit issues or send complaints to staff.</span>
+    </a>
+    <a href="{% url 'accommodation:portal_profile' %}" class="portal-tile" style="border-top-color: var(--neutral);">
+        <span class="portal-tile-tag">Account</span>
+        <span class="portal-tile-title">My Profile</span>
+        <span class="portal-tile-desc">Manage your student number, university, and contact info.</span>
+    </a>
+</section>
+
+<section class="blocks-grid">
+    <article class="block-card">
+        <div class="block-card-header">
+            <h2 class="block-card-title">Recent Applications</h2>
+            <a href="{% url 'accommodation:portal_applications' %}" class="btn btn-secondary btn-sm">View all</a>
+        </div>
+        {% if recent_applications %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Check-in</th>
+                            <th>Budget</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in recent_applications %}
+                            <tr>
+                                <td class="cell-primary">#{{ app.id_candidature }}</td>
+                                <td>{{ app.date_arrivee }}</td>
+                                <td>&pound;{{ app.budget }}</td>
+                                <td><span class="badge {% if app.statut == 'acceptee' %}badge-success{% elif app.statut == 'refusee' or app.statut == 'annulee' %}badge-danger{% else %}badge-info{% endif %}">{{ app.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No applications submitted yet.</p>
+            </div>
+        {% endif %}
+    </article>
+
+    <article class="block-card">
+        <div class="block-card-header">
+            <h2 class="block-card-title">Recent Maintenance Requests</h2>
+            <a href="{% url 'accommodation:portal_support' %}" class="btn btn-secondary btn-sm">View all</a>
+        </div>
+        {% if recent_requests %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in recent_requests %}
+                            <tr>
+                                <td class="cell-primary">{{ req.categorie.libelle }}</td>
+                                <td><span class="badge {% if req.urgence == 'critique' %}badge-danger{% elif req.urgence == 'haute' %}badge-warning{% else %}badge-info{% endif %}">{{ req.get_urgence_display }}</span></td>
+                                <td><span class="badge {% if req.statut == 'resolue' %}badge-success{% elif req.statut == 'fermee' %}badge-neutral{% else %}badge-warning{% endif %}">{{ req.get_statut_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No maintenance requests yet.</p>
+            </div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

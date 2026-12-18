@@ -1,0 +1,33 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+{% if offre.statut == 'emise' and not offre_reservation %}
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Accept Offer and Create Confirmed Reservation</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'accommodation:ui_offres_accepter' offre.id_offre %}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_date_arrivee" class="form-label">Check-in Date</label>
+                    <input type="date" id="id_date_arrivee" name="date_arrivee" class="form-control" value="{{ default_date_arrivee }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_date_depart" class="form-label">Check-out Date</label>
+                    <input type="date" id="id_date_depart" name="date_depart" class="form-control" value="{{ default_date_depart }}" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Accept and Reserve</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% elif offre_reservation %}
+<div class="workflow-bar">
+    <a href="{% url 'accommodation:ui_reservations_detail' offre_reservation.id_reservation %}" class="btn btn-soft btn-sm">View Reservation #{{ offre_reservation.id_reservation }}</a>
+</div>
+{% endif %}
+{% endblock %}

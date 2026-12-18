@@ -1,0 +1,98 @@
+{% extends 'accommodation/portal/base.html' %}
+
+{% block title %}My Profile - Student Portal{% endblock %}
+{% block topbar_context %}My Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Manage your account and student details.</p>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Account Summary</h2>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">Username</span>
+                <span class="detail-value">{{ request.user.username }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Email</span>
+                <span class="detail-value">{{ request.user.email|default:'—' }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Account Type</span>
+                <span class="detail-value">
+                    {% if request.user.is_staff %}
+                        <span class="badge badge-success">Administrator</span>
+                    {% else %}
+                        <span class="badge badge-info">Standard User</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Student Details</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'accommodation:portal_profile' %}" novalidate>
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_prenom" class="form-label">First Name<span class="required-mark">*</span></label>
+                    <input type="text" id="id_prenom" name="prenom" class="form-control" value="{{ student.prenom|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_nom" class="form-label">Last Name<span class="required-mark">*</span></label>
+                    <input type="text" id="id_nom" name="nom" class="form-control" value="{{ student.nom|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_numero_etudiant" class="form-label">Student Number<span class="required-mark">*</span></label>
+                    <input type="text" id="id_numero_etudiant" name="numero_etudiant" class="form-control" value="{{ student.numero_etudiant|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_telephone" class="form-label">Phone<span class="required-mark">*</span></label>
+                    <input type="text" id="id_telephone" name="telephone" class="form-control" value="{{ student.telephone|default:'' }}" required>
+                </div>
+                <div class="form-group form-full">
+                    <label for="id_adresse" class="form-label">Address<span class="required-mark">*</span></label>
+                    <input type="text" id="id_adresse" name="adresse" class="form-control" value="{{ student.adresse|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_universite" class="form-label">University</label>
+                    <select id="id_universite" name="id_universite" class="form-control">
+                        <option value="">— None —</option>
+                        {% for univ in universities %}
+                            <option value="{{ univ.id_universite }}"{% if student and student.universite_id == univ.id_universite %} selected{% endif %}>{{ univ.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_formation" class="form-label">Program<span class="required-mark">*</span></label>
+                    <input type="text" id="id_formation" name="formation" class="form-control" value="{{ student.formation|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_niveau_etude" class="form-label">Study Level<span class="required-mark">*</span></label>
+                    <input type="text" id="id_niveau_etude" name="niveau_etude" class="form-control" value="{{ student.niveau_etude|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_date_debut_formation" class="form-label">Program Start Date<span class="required-mark">*</span></label>
+                    <input type="date" id="id_date_debut_formation" name="date_debut_formation" class="form-control" value="{% if student %}{{ student.date_debut_formation|date:'Y-m-d' }}{% endif %}" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

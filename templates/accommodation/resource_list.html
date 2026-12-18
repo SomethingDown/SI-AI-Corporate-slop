@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} - London Student Housing{% endblock %}
+{% block topbar_context %}{{ topbar_context|default:page_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ page_title }}</h1>
+        {% if page_subtitle %}
+            <p class="page-subtitle">{{ page_subtitle }}</p>
+        {% endif %}
+    </div>
+    <div class="page-actions">
+        {% for action in header_actions %}
+            <a href="{{ action.url }}" class="btn {{ action.style|default:'btn-secondary' }}">{{ action.label }}</a>
+        {% endfor %}
+        {% if create_url %}
+            <a href="{{ create_url }}" class="btn btn-primary">{{ create_label|default:'New' }}</a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="card">
+    {% if search_placeholder or filters %}
+        <form method="get" class="filter-bar">
+            {% if search_placeholder %}
+                <div class="filter-group filter-search">
+                    <label for="id_q">Search</label>
+                    <input type="text" id="id_q" name="q" value="{{ search_query|default:'' }}" placeholder="{{ search_placeholder }}" class="form-control">
+                </div>
+            {% endif %}
+            {% for f in filters %}
+                <div class="filter-group">
+                    <label for="id_filter_{{ f.name }}">{{ f.label }}</label>
+                    {% if f.options %}
+                        <select id="id_filter_{{ f.name }}" name="{{ f.name }}" class="form-control">
+                            <option value="">All</option>
+                            {% for opt_value, opt_label in f.options %}
+                                <option value="{{ opt_value }}"{% if f.value == opt_value %} selected{% endif %}>{{ opt_label }}</option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        <input type="text" id="id_filter_{{ f.name }}" name="{{ f.name }}" value="{{ f.value|default:'' }}" placeholder="{{ f.placeholder|default:'' }}" class="form-control">
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                <a href="{{ request.path }}" class="btn btn-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    {% endif %}
+
+    {% if rows %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                            <th>{{ col }}</th>
+                        {% endfor %}
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            {% for cell in row.cells %}
+                                <td>
+                                    {% if cell.is_badge %}
+                                        <span class="badge {{ cell.badge_class|default:'badge-neutral' }}">{{ cell.value }}</span>
+                                    {% elif cell.url %}
+                                        <a href="{{ cell.url }}"{% if cell.is_primary %} class="cell-primary"{% endif %}>{{ cell.value }}</a>
+                                    {% elif cell.is_primary %}
+                                        <span class="cell-primary">{{ cell.value }}</span>
+                                    {% else %}
+                                        {{ cell.value }}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                            <td class="col-actions">
+                                <div class="row-actions">
+                                    {% for extra in row.extra_actions %}
+                                        <a href="{{ extra.url }}" class="btn btn-sm {{ extra.style|default:'btn-soft' }}">{{ extra.label }}</a>
+                                    {% endfor %}
+                                    {% if row.detail_url %}
+                                        <a href="{{ row.detail_url }}" class="btn btn-secondary btn-sm">View</a>
+                                    {% endif %}
+                                    {% if row.edit_url %}
+                                        <a href="{{ row.edit_url }}" class="btn btn-soft btn-sm">Edit</a>
+                                    {% endif %}
+                                    {% if row.delete_url %}
+                                        <a href="{{ row.delete_url }}" class="btn btn-danger-outline btn-sm">Delete</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer">
+            {{ total_count|default:rows|length }} record(s) displayed
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-title">No records found</div>
+            <p>{{ empty_message|default:"No data matches the selected criteria." }}</p>
+            {% if create_url %}
+                <a href="{{ create_url }}" class="btn btn-primary btn-sm">{{ create_label|default:'Create first record' }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

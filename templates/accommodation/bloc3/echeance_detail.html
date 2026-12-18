@@ -1,0 +1,33 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+{% if not echeance_facture %}
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Invoice Installment</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'accommodation:ui_echeances_facturer' echeance.id_echeance %}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_date_emission" class="form-label">Issue Date</label>
+                    <input type="date" id="id_date_emission" name="date_emission" class="form-control" value="{{ default_date_emission }}">
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Amount to Invoice</span>
+                    <div class="detail-value">&pound;{{ echeance.montant_du }}</div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Issue Invoice</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% else %}
+<div class="workflow-bar">
+    <a href="{% url 'accommodation:ui_factures_detail' echeance_facture.id_facture %}" class="btn btn-soft btn-sm">View Invoice #{{ echeance_facture.id_facture }}</a>
+</div>
+{% endif %}
+{% endblock %}

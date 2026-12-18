@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} - London Student Housing{% endblock %}
+{% block topbar_context %}{{ topbar_context|default:page_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            {{ page_title }}
+            {% if status_label %}
+                <span class="badge {{ status_badge_class|default:'badge-neutral' }}">{{ status_label }}</span>
+            {% endif %}
+        </h1>
+        {% if page_subtitle %}
+            <p class="page-subtitle">{{ page_subtitle }}</p>
+        {% endif %}
+    </div>
+    <div class="page-actions">
+        {% if back_url %}
+            <a href="{{ back_url }}" class="btn btn-secondary">{{ back_label|default:'Back' }}</a>
+        {% endif %}
+        {% if edit_url %}
+            <a href="{{ edit_url }}" class="btn btn-primary">Edit</a>
+        {% endif %}
+        {% if delete_url %}
+            <a href="{{ delete_url }}" class="btn btn-danger-outline">Delete</a>
+        {% endif %}
+    </div>
+</div>
+
+{% block workflow_actions %}
+    {% if workflow_actions %}
+        <div class="workflow-bar">
+            {% for action in workflow_actions %}
+                <a href="{{ action.url }}" class="btn btn-sm {{ action.style|default:'btn-soft' }}">{{ action.label }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Details</h2>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            {% for field in fields %}
+                <div class="detail-item{% if field.is_long %} detail-full{% endif %}">
+                    <span class="detail-label">{{ field.label }}</span>
+                    <span class="detail-value">
+                        {% if field.is_badge %}
+                            <span class="badge {{ field.badge_class|default:'badge-neutral' }}">{{ field.value }}</span>
+                        {% elif field.url %}
+                            <a href="{{ field.url }}">{{ field.value }}</a>
+                        {% else %}
+                            {{ field.value|default:'—' }}
+                        {% endif %}
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% for section in related_sections %}
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">{{ section.title }} ({{ section.rows|length }})</h2>
+            {% if section.create_url %}
+                <a href="{{ section.create_url }}" class="btn btn-soft btn-sm">{{ section.create_label|default:'Add' }}</a>
+            {% endif %}
+        </div>
+        {% if section.rows %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            {% for col in section.columns %}
+                                <th>{{ col }}</th>
+                            {% endfor %}
+                            {% if section.has_actions %}
+                                <th class="col-actions">Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in section.rows %}
+                            <tr>
+                                {% for cell in row.cells %}
+                                    <td>
+                                        {% if cell.is_badge %}
+                                            <span class="badge {{ cell.badge_class|default:'badge-neutral' }}">{{ cell.value }}</span>
+                                        {% elif cell.url %}
+                                            <a href="{{ cell.url }}">{{ cell.value }}</a>
+                                        {% else %}
+                                            {{ cell.value }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                                {% if section.has_actions %}
+                                    <td class="col-actions">
+                                        <div class="row-actions">
+                                            {% if row.detail_url %}
+                                                <a href="{{ row.detail_url }}" class="btn btn-secondary btn-sm">View</a>
+                                            {% endif %}
+                                            {% if row.edit_url %}
+                                                <a href="{{ row.edit_url }}" class="btn btn-soft btn-sm">Edit</a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>{{ section.empty_message|default:"No related records yet." }}</p>
+            </div>
+        {% endif %}
+    </section>
+{% endfor %}
+{% endblock %}

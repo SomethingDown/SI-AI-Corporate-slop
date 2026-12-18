@@ -1,0 +1,24 @@
+{% extends 'accommodation/resource_detail.html' %}
+
+{% block workflow_actions %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Amount</div>
+        <div class="stat-value">&pound;{{ facture.montant_total }}</div>
+    </div>
+    <div class="stat-card stat-success">
+        <div class="stat-label">Total Paid</div>
+        <div class="stat-value">&pound;{{ total_regle }}</div>
+    </div>
+    <div class="stat-card {% if reste_a_payer > 0 %}stat-warning{% else %}stat-success{% endif %}">
+        <div class="stat-label">Remaining Balance</div>
+        <div class="stat-value">&pound;{{ reste_a_payer }}</div>
+    </div>
+</div>
+<div class="workflow-bar">
+    <a href="{% url 'accommodation:ui_reglements_factures_create' %}?facture={{ facture.id_facture }}" class="btn btn-primary btn-sm">Allocate Payment</a>
+    {% if facture.echeance_id %}
+        <a href="{% url 'accommodation:ui_echeances_detail' facture.echeance_id %}" class="btn btn-soft btn-sm">View Installment #{{ facture.echeance_id }}</a>
+    {% endif %}
+</div>
+{% endblock %}

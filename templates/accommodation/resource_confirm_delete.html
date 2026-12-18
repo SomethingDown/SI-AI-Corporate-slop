@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title|default:'Confirm Deletion' }} - London Student Housing{% endblock %}
+{% block topbar_context %}Delete{% endblock %}
+
+{% block content %}
+<section class="card confirm-card">
+    <div class="card-header">
+        <h1 class="card-title">{{ page_title|default:'Confirm Deletion' }}</h1>
+    </div>
+    <div class="card-body">
+        <p>You are about to permanently delete this record:</p>
+
+        <div class="confirm-summary">
+            <div class="confirm-summary-title">{{ object_label }}</div>
+            {% if object_details %}
+                <div class="detail-grid" style="margin-top: 10px;">
+                    {% for item in object_details %}
+                        <div class="detail-item">
+                            <span class="detail-label">{{ item.label }}</span>
+                            <span class="detail-value">{{ item.value|default:'—' }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if is_protected %}
+            <div class="alert alert-error" role="alert">
+                <strong>Deletion blocked:</strong> {{ warning_message|default:"This item is referenced by other records and cannot be deleted." }}
+            </div>
+        {% elif warning_message %}
+            <div class="alert alert-warning" role="alert">
+                {{ warning_message }}
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                This action is irreversible and may also affect dependent records.
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ request.path }}">
+            {% csrf_token %}
+            <div class="form-actions">
+                <a href="{{ cancel_url|default:'/' }}" class="btn btn-secondary">Cancel</a>
+                {% if not is_protected %}
+                    <button type="submit" class="btn btn-danger">{{ submit_label|default:'Confirm Delete' }}</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

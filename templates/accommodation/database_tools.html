@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Database Tools - London Student Housing{% endblock %}
+{% block topbar_context %}Admin / Database Tools{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Database Tools</h1>
+        <p class="page-subtitle">Populate sample data across all 37 tables or reset accommodation records for testing. User login accounts are preserved.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'accommodation:dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Records</div>
+        <div class="stat-value">{{ total_records }}</div>
+        <div class="stat-meta">across 37 accommodation models</div>
+    </div>
+    <div class="stat-card {% if total_records == 0 %}stat-warning{% else %}stat-success{% endif %}">
+        <div class="stat-label">Database State</div>
+        <div class="stat-value">{% if total_records == 0 %}Empty{% else %}Loaded{% endif %}</div>
+        <div class="stat-meta">{% if total_records == 0 %}Ready to populate{% else %}Contains test or live data{% endif %}</div>
+    </div>
+</section>
+
+<section class="blocks-grid">
+    <article class="card">
+        <div class="card-header">
+            <h2 class="card-title">Populate Sample Database</h2>
+        </div>
+        <div class="card-body">
+            <p class="page-subtitle" style="margin-bottom: 14px;">Creates realistic London residences, buildings, floors, units, students, applications, offers, reservations, contracts, invoices, payments, deposits, maintenance requests, technicians, roles, and staff covering all 37 models.</p>
+            {% if total_records > 0 %}
+                <div class="alert alert-warning" style="margin-bottom: 14px;">
+                    Reset the database first before loading sample data again.
+                </div>
+            {% endif %}
+            <form method="post" action="{% url 'accommodation:ui_database_populate' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary"{% if total_records > 0 %} disabled{% endif %}>Populate Sample Data</button>
+            </form>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-header">
+            <h2 class="card-title">Reset Test Database</h2>
+        </div>
+        <div class="card-body">
+            <p class="page-subtitle" style="margin-bottom: 14px;">Deletes all accommodation records across all 37 tables. Django login accounts (including <strong>admin</strong>) are kept intact.</p>
+            <form method="post" action="{% url 'accommodation:ui_database_reset' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_confirm_reset" class="form-label">Type RESET to confirm</label>
+                    <input type="text" id="id_confirm_reset" name="confirm" class="form-control" placeholder="RESET" autocomplete="off" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">Reset Database</button>
+                </div>
+            </form>
+        </div>
+    </article>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Current Row Counts (37 Models)</h2>
+        <span class="badge badge-neutral">{{ total_records }} total</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Block</th>
+                    <th>Entity</th>
+                    <th>Table</th>
+                    <th class="col-actions">Rows</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in counts %}
+                    <tr>
+                        <td>{{ row.block }}</td>
+                        <td class="cell-primary">{{ row.model }}</td>
+                        <td>{{ row.table }}</td>
+                        <td class="col-actions">
+                            <span class="badge {% if row.count > 0 %}badge-success{% else %}badge-neutral{% endif %}">{{ row.count }}</span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
